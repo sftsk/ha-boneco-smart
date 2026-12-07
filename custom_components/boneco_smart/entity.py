@@ -11,5 +11,5 @@ class BonecoEntity(CoordinatorEntity):
         self._attr_unique_id = f'{coordinator.device_id}_{key}'
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, coordinator.device_id)}, manufacturer='BONECO',
-            model='H700 SMART', name='BONECO H700 SMART',
+            model='H700 / W400 SMART', name='BONECO SMART',
         )

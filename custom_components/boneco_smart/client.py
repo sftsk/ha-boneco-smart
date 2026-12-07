@@ -1,4 +1,4 @@
-"""The H700 SMART's verified Tuya 3.5 LAN interface."""
+"""BONECO SMART's verified Tuya 3.5 LAN interface (confirmed on H700 SMART and W400 SMART)."""
 import math
 import tinytuya
 
@@ -55,13 +55,13 @@ class BonecoClient:
             raise BonecoError('The Boneco did not return a valid LAN status.')
         dps = response.get('dps')
         if not isinstance(dps, dict) or not REQUIRED_DPS.issubset(dps):
-            raise BonecoError('This device did not return the H700 SMART data points.')
+            raise BonecoError('This device did not return the expected BONECO SMART data points.')
         try:
             validate_commands({dp: dps[dp] for dp in ('1', '3', '104', '105', '106')})
             if any(type(dps[dp]) not in (int, float) for dp in ('12', '111')):
                 raise ValueError('Invalid sensor value.')
         except ValueError as exc:
-            raise BonecoError('The H700 SMART returned incompatible data.') from exc
+            raise BonecoError('The Boneco returned incompatible data.') from exc
         return dps
 
     def write(self, values):

@@ -1,6 +1,6 @@
 {
   "domain": "boneco_smart",
-  "name": "BONECO H700 SMART",
+  "name": "BONECO SMART (H700 / W400)",
   "codeowners": ["@sftsk"],
   "config_flow": true,
   "documentation": "https://github.com/sftsk/ha-boneco-smart",
