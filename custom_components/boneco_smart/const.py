@@ -1,4 +1,4 @@
-"""BONECO H700 SMART constants."""
+"""BONECO SMART constants."""
 DOMAIN = 'boneco_smart'
 CONF_DEVICE_ID = 'device_id'
 CONF_LOCAL_KEY = 'local_key'
