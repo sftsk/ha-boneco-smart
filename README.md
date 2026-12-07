@@ -3,8 +3,8 @@
 Control a BONECO SMART humidifier/air washer directly over your home Wi-Fi using Tuya LAN protocol 3.5. Keep its existing BONECO SMART app pairing. No Tuya account, MQTT broker, cloud service, or emulator is used during normal operation.
 
 **Confirmed working:**
-- **H700 SMART** — original target device, maintained and tested by [sftsk](https://github.com/sftsk/ha-boneco-smart).
-- **W400 SMART** — confirmed working in this fork (see [upstream issue #2](https://github.com/sftsk/ha-boneco-smart/issues/2) and this fork's own testing against a physical unit). It reports the same Tuya data points as the H700 SMART except `air_quality_value`, which the W400 SMART does not have a sensor for; the `Air quality level` entity simply stays unavailable on that model.
+- **H700 SMART** — the original target device.
+- **W400 SMART** — confirmed working against a physical unit (see [issue #2](https://github.com/sftsk/ha-boneco-smart/issues/2)). It reports the same Tuya data points as the H700 SMART except `air_quality_value`, which the W400 SMART does not have a sensor for; the `Air quality level` entity simply stays unavailable on that model.
 
 Other BONECO SMART models likely share the same Tuya data-point schema and may work too, but have not been tested.
 
@@ -14,7 +14,7 @@ This is an unofficial community integration, unaffiliated with BONECO. Tested wi
 
 Through HACS or Home Assistant's built-in Marketplace:
 
-1. Add `https://github.com/shdwlkr/ha-boneco-smart` as a custom integration repository.
+1. Add `https://github.com/sftsk/ha-boneco-smart` as a custom integration repository.
 2. Find **BONECO SMART (H700 / W400)** and download it.
 3. Restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration**, search for **BONECO SMART**, and enter your device's IP address, device ID, and local key.
@@ -23,7 +23,7 @@ For later releases, install the offered update and restart Home Assistant. Your 
 
 ## Manual install
 
-Download a source archive from [Releases](https://github.com/shdwlkr/ha-boneco-smart/releases), extract it, and copy `custom_components/boneco_smart` into your Home Assistant configuration directory. The resulting path should be `/config/custom_components/boneco_smart/manifest.json`. Restart Home Assistant and add the integration through Settings as above.
+Download a source archive from [Releases](https://github.com/sftsk/ha-boneco-smart/releases), extract it, and copy `custom_components/boneco_smart` into your Home Assistant configuration directory. The resulting path should be `/config/custom_components/boneco_smart/manifest.json`. Restart Home Assistant and add the integration through Settings as above.
 
 ## Device credentials
 
@@ -71,15 +71,11 @@ python -m pytest -q
 
 `device-schema.json` contains the verified device schema (shared by the H700 SMART and W400 SMART), and `tests/status.json` contains a sanitized status fixture. The integration uses [TinyTuya](https://github.com/jasonacox/tinytuya) for the encrypted LAN protocol and the [Home Assistant humidifier API](https://contributors.home-assistant.io/core/entities/humidifier/).
 
-To publish an update, change the version in `custom_components/boneco_smart/manifest.json`, run the tests, push the commit, then create a matching GitHub release such as `v0.2.0`.
+To publish an update, change the version in `custom_components/boneco_smart/manifest.json`, run the tests, push the commit, then create a matching GitHub release such as `v0.1.2`.
 
 ## Remove
 
 Remove the integration from **Settings → Devices & services**, then remove its download and restart Home Assistant. For a manual installation, delete `/config/custom_components/boneco_smart` after removing the integration entry.
-
-## Credits
-
-Originally created by [sftsk](https://github.com/sftsk) for the H700 SMART. This fork adds and maintains confirmed support for the W400 SMART.
 
 ## License
 
