@@ -14,6 +14,7 @@ from custom_components.boneco_smart.client import BonecoClient, BonecoError
 @pytest.mark.parametrize("values", [
     {}, {"1": 1}, {"105": 53}, {"105": True}, {"105": float("nan")},
     {"105": 75}, {"106": 1.5}, {"106": -1}, {"104": "Unknown"}, {"11": True},
+    {"116": False}, {"116": 1},
 ])
 def test_invalid_commands_never_touch_device(device, credentials, values):
     client = BonecoClient(**credentials)
@@ -179,3 +180,55 @@ async def test_failed_first_poll_retries(hass, device, credentials):
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state.name == "SETUP_RETRY"
+
+
+async def test_intermediate_humidity_targets(hass, device, credentials):
+    dps = device.response["dps"]
+    dps["105"] = 47
+    entry = await setup_entry(hass, credentials)
+    humidifier = "humidifier.boneco_smart"
+    assert hass.states.get(humidifier).attributes["humidity"] == 47
+    dps["105"] = 53
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get(humidifier).attributes["humidity"] == 53
+    assert hass.states.get("sensor.boneco_smart_humidity").state == "59.0"
+    assert device.commands == []
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize("target", [29, 71, 47.5, True, "47", float("nan")])
+def test_invalid_target_status(device, credentials, target):
+    device.response["dps"]["105"] = target
+    with pytest.raises(BonecoError):
+        BonecoClient(**credentials).read()
+
+
+async def test_reset_cleaning(hass, device, credentials):
+    dps = device.response["dps"]
+    dps["108"] = 4
+    entry = await setup_entry(hass, credentials)
+    button = "button.boneco_smart_reset_cleaning"
+    assert device.commands == []
+    await hass.services.async_call("button", "press", {ATTR_ENTITY_ID: button}, blocking=True)
+    assert device.commands == [{"116": True}]
+    # Keep the reminder on until the device confirms the reset.
+    reminder = "binary_sensor.boneco_smart_needs_cleaning"
+    assert hass.states.get(reminder).state == "on"
+    dps["108"] = 0
+    del dps["116"]
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get(reminder).state == "off"
+    assert hass.states.get(button).state == STATE_UNAVAILABLE
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize("reset", [None, 0])
+async def test_unsupported_cleaning_reset(hass, device, credentials, reset):
+    dps = device.response["dps"]
+    if reset is None:
+        del dps["116"]
+    else:
+        dps["116"] = reset
+    entry = await setup_entry(hass, credentials)
+    assert hass.states.get("button.boneco_smart_reset_cleaning") is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
