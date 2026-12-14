@@ -45,6 +45,9 @@ Home Assistant stores the key in its configuration storage. Protect backups and 
 | Air quality level | BONECO's proprietary 0–8 reading; it is not a standard AQI or PM2.5 measurement. Not reported by the W400 SMART. |
 | Low water | Turns on when the device reports that it is out of water |
 | Needs cleaning | Turns on when the device reports its cleaning reminder |
+| Reset cleaning | Press after cleaning to reset the reminder. Available when the device reports a boolean cleaning reset field (DP 116). |
+
+Home Assistant displays whole-number targets from 30% to 70%, including values set by other LAN clients. New targets use 5% steps because the BONECO app can display intermediate values incorrectly.
 
 Status refreshes every 30 seconds and immediately after a command. Automatic presets may manage the fan themselves. A command reads back the reported state; the integration does not assume that a requested value was applied.
 

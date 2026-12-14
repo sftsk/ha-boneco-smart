@@ -1,5 +1,4 @@
 """BONECO SMART's verified Tuya 3.5 LAN interface (confirmed on H700 SMART and W400 SMART)."""
-import math
 import tinytuya
 
 FUNCTIONS = ('Humidifier', 'Purifier', 'Hybrid')
@@ -8,6 +7,13 @@ REQUIRED_DPS = {'1', '3', '12', '104', '105', '106', '111'}
 
 class BonecoError(Exception):
     """The device could not be reached or returned an incompatible response."""
+
+def _whole_number(value, minimum, maximum):
+    if (type(value) not in (int, float) or not minimum <= value <= maximum
+            or value != int(value)):
+        raise ValueError(f'Expected a whole number from {minimum} to {maximum}.')
+    return int(value)
+
 
 def validate_commands(values):
     """Reject unsupported controls and values before touching the device."""
@@ -22,13 +28,15 @@ def validate_commands(values):
             choices = FUNCTIONS if dp == '3' else PRESETS
             if value not in choices:
                 raise ValueError('Unsupported Boneco mode.')
-        elif dp in ('105', '106'):
-            minimum, maximum, step = (30, 70, 5) if dp == '105' else (0, 6, 1)
-            if (type(value) not in (int, float) or not math.isfinite(value)
-                    or value != int(value) or not minimum <= value <= maximum
-                    or (value - minimum) % step):
-                raise ValueError(f'This setting requires whole steps of {step}, from {minimum} to {maximum}.')
-            value = int(value)
+        elif dp == '105':
+            value = _whole_number(value, 30, 70)
+            if value % 5:
+                raise ValueError('Target humidity must be a multiple of 5.')
+        elif dp == '106':
+            value = _whole_number(value, 0, 6)
+        elif dp == '116':
+            if value is not True:
+                raise ValueError('Cleaning reset requires true.')
         else:
             raise ValueError('Unsupported Boneco setting.')
         normalized[dp] = value
@@ -57,7 +65,9 @@ class BonecoClient:
         if not isinstance(dps, dict) or not REQUIRED_DPS.issubset(dps):
             raise BonecoError('This device did not return the expected BONECO SMART data points.')
         try:
-            validate_commands({dp: dps[dp] for dp in ('1', '3', '104', '105', '106')})
+            validate_commands({dp: dps[dp] for dp in ('1', '3', '104', '106')})
+            # Other LAN clients can set targets between the app's 5% steps.
+            _whole_number(dps['105'], 30, 70)
             if any(type(dps[dp]) not in (int, float) for dp in ('12', '111')):
                 raise ValueError('Invalid sensor value.')
         except ValueError as exc:
