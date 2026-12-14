@@ -1,4 +1,4 @@
-"""Water and cleaning alerts from the H700 SMART status bitmaps."""
+"""Water and cleaning alerts from the BONECO SMART status bitmaps."""
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from .entity import BonecoEntity
 

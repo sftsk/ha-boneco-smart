@@ -1,10 +1,10 @@
 {
-  "title": "BONECO H700 SMART",
+  "title": "BONECO SMART",
   "config": {
     "step": {
       "user": {
-        "title": "Connect your H700 SMART over Wi-Fi",
-        "description": "Enter the device's LAN address, Tuya device ID, and local key. The connection goes directly to the Boneco; no cloud account is used.",
+        "title": "Connect your BONECO SMART over Wi-Fi",
+        "description": "Confirmed working on the H700 SMART and W400 SMART. Enter the device's LAN address, Tuya device ID, and local key. The connection goes directly to the Boneco; no cloud account is used.",
         "data": {
           "host": "IP address or hostname",
           "device_id": "Device ID",
@@ -13,7 +13,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Cannot read an H700 SMART at this address. Check the address, device ID, and local key. If necessary, close the Boneco mobile app and retry.",
+      "cannot_connect": "Cannot read a BONECO SMART at this address. Check the address, device ID, and local key. If necessary, close the Boneco mobile app and retry.",
       "invalid_input": "Enter a host, device ID, and a local key containing exactly 16 bytes."
     },
     "abort": {

@@ -1,4 +1,4 @@
-"""BONECO H700 SMART, directly over Wi-Fi."""
+"""BONECO SMART (H700 SMART, W400 SMART), directly over Wi-Fi."""
 from homeassistant.helpers import config_validation as cv
 from .const import DOMAIN, PLATFORMS
 from .coordinator import BonecoCoordinator

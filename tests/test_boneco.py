@@ -5,6 +5,7 @@ import pytest
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.boneco_smart.client import BonecoClient, BonecoError
@@ -37,7 +38,7 @@ def test_invalid_status_and_socket_cleanup(device, credentials):
 
 
 async def setup_entry(hass, credentials):
-    entry = MockConfigEntry(domain="boneco_smart", title="BONECO H700 SMART",
+    entry = MockConfigEntry(domain="boneco_smart", title="BONECO SMART",
                             unique_id=credentials["device_id"], data=credentials)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -47,9 +48,9 @@ async def setup_entry(hass, credentials):
 
 async def test_setup_controls_and_recovery(hass, device, credentials):
     entry = await setup_entry(hass, credentials)
-    humidifier = "humidifier.boneco_h700_smart"
-    function = "select.boneco_h700_smart_function"
-    fan = "number.boneco_h700_smart_fan_level"
+    humidifier = "humidifier.boneco_smart"
+    function = "select.boneco_smart_function"
+    fan = "number.boneco_smart_fan_level"
     state = hass.states.get(humidifier)
     assert state.state == "on"
     assert state.attributes["humidity"] == 50
@@ -58,9 +59,9 @@ async def test_setup_controls_and_recovery(hass, device, credentials):
     assert state.attributes["target_humidity_step"] == 5
     assert hass.states.get(function).state == "Hybrid"
     assert hass.states.get(fan).state == "0"
-    assert hass.states.get("sensor.boneco_h700_smart_temperature").state == "21.7"
-    assert hass.states.get("sensor.boneco_h700_smart_humidity").state == "59.0"
-    quality = hass.states.get("sensor.boneco_h700_smart_air_quality_level")
+    assert hass.states.get("sensor.boneco_smart_temperature").state == "21.7"
+    assert hass.states.get("sensor.boneco_smart_humidity").state == "59.0"
+    quality = hass.states.get("sensor.boneco_smart_air_quality_level")
     assert quality.state == "0.0"
     assert "device_class" not in quality.attributes
     assert device.commands == []
@@ -96,10 +97,37 @@ async def test_setup_controls_and_recovery(hass, device, credentials):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_w400_without_air_quality(hass, device, credentials):
+    del device.response["dps"]["118"]
+    entry = await setup_entry(hass, credentials)
+    humidifier = "humidifier.boneco_smart"
+    assert hass.states.get("sensor.boneco_smart_air_quality_level").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.boneco_smart_humidity").state == "59.0"
+
+    await hass.services.async_call(
+        "humidifier", "set_humidity", {ATTR_ENTITY_ID: humidifier, "humidity": 55},
+        blocking=True,
+    )
+    assert device.commands == [{"105": 55}]
+    assert hass.states.get(humidifier).attributes["humidity"] == 55
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_existing_h700_entity_id_is_preserved(hass, device, credentials):
+    er.async_get(hass).async_get_or_create(
+        "humidifier", "boneco_smart", f"{credentials['device_id']}_humidifier",
+        suggested_object_id="boneco_h700_smart",
+    )
+    entry = await setup_entry(hass, credentials)
+    assert hass.states.get("humidifier.boneco_h700_smart").state == "on"
+    assert hass.states.get("humidifier.boneco_smart") is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_maintenance_alerts(hass, device, credentials):
     entry = await setup_entry(hass, credentials)
-    low_water = 'binary_sensor.boneco_h700_smart_low_water'
-    needs_cleaning = 'binary_sensor.boneco_h700_smart_needs_cleaning'
+    low_water = 'binary_sensor.boneco_smart_low_water'
+    needs_cleaning = 'binary_sensor.boneco_smart_needs_cleaning'
     dps = device.response['dps']
 
     def states():
@@ -121,7 +149,7 @@ async def test_maintenance_alerts(hass, device, credentials):
     dps['108'] = True
     await entry.runtime_data.async_refresh()
     assert states() == (STATE_UNKNOWN, STATE_UNKNOWN)
-    assert hass.states.get('sensor.boneco_h700_smart_temperature').state == '21.7'
+    assert hass.states.get('sensor.boneco_smart_temperature').state == '21.7'
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

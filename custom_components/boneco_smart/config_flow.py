@@ -25,7 +25,7 @@ class BonecoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except BonecoError:
                 errors['base'] = 'cannot_connect'
             else:
-                return self.async_create_entry(title='BONECO H700 SMART', data=data)
+                return self.async_create_entry(title='BONECO SMART', data=data)
         return self.async_show_form(
             step_id='user', errors=errors,
             data_schema=vol.Schema({
