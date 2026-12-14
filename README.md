@@ -4,7 +4,7 @@ Control a BONECO SMART humidifier/air washer directly over your home Wi-Fi using
 
 **Confirmed working:**
 - **H700 SMART** — the original target device.
-- **W400 SMART** — confirmed working against a physical unit (see [issue #2](https://github.com/sftsk/ha-boneco-smart/issues/2)). It reports the same Tuya data points as the H700 SMART except `air_quality_value`, which the W400 SMART does not have a sensor for; the `Air quality level` entity simply stays unavailable on that model.
+- **W400 SMART** — confirmed working against a physical unit (see [issue #2](https://github.com/sftsk/ha-boneco-smart/issues/2)). The W400 does not report air quality (DP 118), so the Air quality level sensor shows `unknown`. Other readings and controls remain available.
 
 Other BONECO SMART models likely share the same Tuya data-point schema and may work too, but have not been tested.
 
@@ -65,11 +65,11 @@ The client has successfully read and controlled a physical H700 SMART and a phys
 For development, in a separate Python 3.14 virtual environment:
 
 ```sh
-python -m pip install pytest-homeassistant-custom-component tinytuya==1.20.0
+python -m pip install pytest-homeassistant-custom-component==0.13.375 tinytuya==1.20.0
 python -m pytest -q
 ```
 
-`device-schema.json` contains the verified device schema (shared by the H700 SMART and W400 SMART), and `tests/status.json` contains a sanitized status fixture. The integration uses [TinyTuya](https://github.com/jasonacox/tinytuya) for the encrypted LAN protocol and the [Home Assistant humidifier API](https://contributors.home-assistant.io/core/entities/humidifier/).
+`device-schema.json` contains the verified H700 SMART device schema, and `tests/status.json` contains a sanitized status fixture. The integration uses [TinyTuya](https://github.com/jasonacox/tinytuya) for the encrypted LAN protocol and the [Home Assistant humidifier API](https://contributors.home-assistant.io/core/entities/humidifier/).
 
 To publish an update, change the version in `custom_components/boneco_smart/manifest.json`, run the tests, push the commit, then create a matching GitHub release such as `v0.1.2`.
 

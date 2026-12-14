@@ -5,6 +5,7 @@ import pytest
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.boneco_smart.client import BonecoClient, BonecoError
@@ -93,6 +94,33 @@ async def test_setup_controls_and_recovery(hass, device, credentials):
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(humidifier).state == "on"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_w400_without_air_quality(hass, device, credentials):
+    del device.response["dps"]["118"]
+    entry = await setup_entry(hass, credentials)
+    humidifier = "humidifier.boneco_smart"
+    assert hass.states.get("sensor.boneco_smart_air_quality_level").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.boneco_smart_humidity").state == "59.0"
+
+    await hass.services.async_call(
+        "humidifier", "set_humidity", {ATTR_ENTITY_ID: humidifier, "humidity": 55},
+        blocking=True,
+    )
+    assert device.commands == [{"105": 55}]
+    assert hass.states.get(humidifier).attributes["humidity"] == 55
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_existing_h700_entity_id_is_preserved(hass, device, credentials):
+    er.async_get(hass).async_get_or_create(
+        "humidifier", "boneco_smart", f"{credentials['device_id']}_humidifier",
+        suggested_object_id="boneco_h700_smart",
+    )
+    entry = await setup_entry(hass, credentials)
+    assert hass.states.get("humidifier.boneco_h700_smart").state == "on"
+    assert hass.states.get("humidifier.boneco_smart") is None
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
