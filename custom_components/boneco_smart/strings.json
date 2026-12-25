@@ -10,11 +10,20 @@
           "device_id": "Device ID",
           "local_key": "Local key"
         }
+      },
+      "reconfigure": {
+        "title": "Change the BONECO SMART address",
+        "description": "Enter the new IP address or hostname. Home Assistant will check the connection using your saved device ID and local key before saving the address.",
+        "data": {
+          "host": "IP address or hostname"
+        }
       }
     },
     "error": {
       "cannot_connect": "Cannot read a BONECO SMART at this address. Check the address, device ID, and local key. If necessary, close the Boneco mobile app and retry.",
-      "invalid_input": "Enter a host, device ID, and a local key containing exactly 16 bytes."
+      "invalid_input": "Enter a host, device ID, and a local key containing exactly 16 bytes.",
+      "invalid_host": "Enter an IP address or hostname.",
+      "cannot_reconnect": "Could not reach this BONECO SMART device with the saved credentials. Check the address and try again. The saved address is unchanged."
     },
     "abort": {
       "already_configured": "This Boneco is already configured."

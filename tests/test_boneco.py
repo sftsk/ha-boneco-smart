@@ -232,3 +232,50 @@ async def test_unsupported_cleaning_reset(hass, device, credentials, reset):
     entry = await setup_entry(hass, credentials)
     assert hass.states.get("button.boneco_smart_reset_cleaning") is None
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize("offline", [False, True])
+async def test_reconfigure_address(hass, device, credentials, offline):
+    device.fail = offline
+    entry = MockConfigEntry(domain="boneco_smart", unique_id=credentials["device_id"],
+                            title="Bedroom", data=credentials)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id) is not offline
+    assert entry.supports_reconfigure
+    await hass.async_block_till_done()
+    entity_id = "humidifier.boneco_smart"
+    if not offline:
+        assert hass.states.get(entity_id).state == "on"
+
+    flow = await hass.config_entries.flow.async_init(
+        "boneco_smart", context={"source": "reconfigure", "entry_id": entry.entry_id},
+    )
+    assert flow["step_id"] == "reconfigure"
+    assert flow["data_schema"]({}) == {"host": credentials["host"]}
+    assert list(flow["data_schema"].schema) == ["host"]
+
+    async def submit(host):
+        return await hass.config_entries.flow.async_configure(flow["flow_id"], {"host": host})
+
+    flow = await submit("   ")
+    assert flow["errors"] == {"host": "invalid_host"}
+    device.fail = True
+    flow = await submit("192.0.2.99")
+    assert flow["errors"] == {"base": "cannot_reconnect"}
+    assert entry.data == credentials
+
+    device.fail = False
+    with patch("tinytuya.Device", return_value=device) as connect:
+        flow = await submit(" 192.0.2.42 ")
+        await hass.async_block_till_done()
+    assert flow["reason"] == "reconfigure_successful"
+    assert [call.args for call in connect.call_args_list] == [
+        (credentials["device_id"], "192.0.2.42", credentials["local_key"])
+    ] * 2  # Validation and entry reload
+    assert entry.data == {**credentials, "host": "192.0.2.42"}
+    assert entry.title == "Bedroom"
+    assert entry.unique_id == credentials["device_id"]
+    assert hass.config_entries.async_entries("boneco_smart") == [entry]
+    assert hass.states.get(entity_id).state == "on"
+    assert device.commands == []
+    assert await hass.config_entries.async_unload(entry.entry_id)

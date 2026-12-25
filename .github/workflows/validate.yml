@@ -16,7 +16,8 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
-      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375 tinytuya==1.20.0
+      # The pinned HA test fixtures patch recover_adapter, removed in habluetooth 10.
+      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375 habluetooth==9.0.0 tinytuya==1.20.0
       - run: python -m pytest -q
 
   hacs:

@@ -51,12 +51,18 @@ Home Assistant displays whole-number targets from 30% to 70%, including values s
 
 Status refreshes every 30 seconds and immediately after a command. Automatic presets may manage the fan themselves. A command reads back the reported state; the integration does not assume that a requested value was applied.
 
+## Change the IP address
+
+Open **Settings → Devices & services → BONECO SMART**. On the device’s integration entry, open **⋮ → Reconfigure**. The form shows the saved IP address or hostname, even when the device is offline.
+
+Enter the new address and submit. Home Assistant checks the connection using the saved device ID and local key. If the check succeeds, it updates the same entry and reloads it automatically. Your entity IDs and automations stay the same. If the check fails, the saved address stays unchanged.
+
 ## Connection problems
 
 - Give the device a DHCP reservation in your router so its address stays stable.
 - Home Assistant must reach the device on TCP port 6668. VLAN or guest-network isolation can prevent this.
 - If setup or commands time out, close the BONECO app and retry. Some Tuya firmware limits simultaneous LAN clients.
-- Do not reset or re-pair the device to troubleshoot this integration. If its address or key changes, remove this integration entry and add it again with the updated values.
+- Do not reset or re-pair the device to troubleshoot this integration. For a new IP address, use **Reconfigure**. If the local key changes, remove the entry and add it again with the new key.
 - The BONECO app can continue to use its existing pairing. This integration does not change the device's own cloud connection or firewall rules.
 
 ## Verification and development
@@ -68,13 +74,13 @@ The client has successfully read and controlled a physical H700 SMART and a phys
 For development, in a separate Python 3.14 virtual environment:
 
 ```sh
-python -m pip install pytest-homeassistant-custom-component==0.13.375 tinytuya==1.20.0
+python -m pip install pytest-homeassistant-custom-component==0.13.375 habluetooth==9.0.0 tinytuya==1.20.0
 python -m pytest -q
 ```
 
 `device-schema.json` contains the verified H700 SMART device schema, and `tests/status.json` contains a sanitized status fixture. The integration uses [TinyTuya](https://github.com/jasonacox/tinytuya) for the encrypted LAN protocol and the [Home Assistant humidifier API](https://contributors.home-assistant.io/core/entities/humidifier/).
 
-To publish an update, change the version in `custom_components/boneco_smart/manifest.json`, run the tests, push the commit, then create a matching GitHub release such as `v0.1.2`.
+To publish an update, change the version in `custom_components/boneco_smart/manifest.json`, run the tests, push the commit, then create a matching GitHub release such as `v0.1.3`.
 
 ## Remove
 
